@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>學生自助學習平台</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      padding: 32px 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .subject-btn {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px 12px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .subject-btn:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .subject-btn span {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: normal;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: bold;
+    }
+
+    .progress-bg {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .question-text {
+      font-size: 1.25rem;
+      line-height: 1.6;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 1rem;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+      font-weight: bold;
+    }
+
+    .option-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: #7f1d1d;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .explanation-box {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 5px solid var(--primary);
+      line-height: 1.6;
+      display: none;
+    }
+
+    .explanation-box h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .score-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 6px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 20px auto;
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .score-circle small {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>📚 學生自助學習平台</h1>
+      <p>選擇科目開始練習，每題作答後立即提供詳細解析！</p>
+    </header>
+
+    <!-- 畫面一：選擇科目 -->
+    <section id="home-screen">
+      <div class="subject-grid" id="subject-list"></div>
+    </section>
+
+    <!-- 畫面二：作答區 -->
+    <section id="quiz-screen" class="hidden">
+      <div class="status-bar">
+        <span id="subject-badge">科目</span>
+        <span id="question-counter">第 1 / 5 題</span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" id="progress-bar"></div>
+      </div>
+
+      <div class="question-text" id="question-text">題目載入中...</div>
+      <div class="options" id="options-container"></div>
+
+      <div class="explanation-box" id="explanation-box">
+        <h3 id="result-title"></h3>
+        <p id="explanation-text"></p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="goHome()">← 切換科目</button>
+        <button class="btn btn-primary hidden" id="next-btn" onclick="nextQuestion()">下一題 →</button>
+      </div>
+    </section>
+
+    <!-- 畫面三：結算畫面 -->
+    <section id="result-screen" class="hidden result-box">
+      <h2>🎉 練習完成！</h2>
+      <div class="score-circle">
+        <span id="final-score">100</span>
+        <small>分</small>
+      </div>
+      <p id="result-summary" style="margin-bottom: 24px; color: var(--muted); font-size: 1.05rem;"></p>
+      <div class="actions" style="justify-content: center;">
+        <button class="btn btn-secondary" onclick="goHome()">返回首頁</button>
+        <button class="btn btn-primary" onclick="restartQuiz()">再練一次</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ==========================================
+    // 【題庫區】你們可以自由在這裡新增或修改題目！
+    // answer 代表正確答案的索引（0=第一個選項, 1=第二個, 2=第三個, 3=第四個）
+    // ==========================================
+    const questionBank = {
+      "生物": [
+        {
+          q: "植物細胞與動物細胞最大的構造差異之一，在於植物細胞具有下列哪一項？",
+          options: ["細胞膜", "細胞壁", "細胞核", "粒線體"],
+          answer: 1,
+          explanation: "植物細胞比動物細胞多了「細胞壁」（提供支撐與保護）、以及多數綠色植物細胞具有「葉綠體」和較大的「液胞」。細胞膜、細胞核與粒線體是動植物細胞共有的構造。"
+        },
+        {
+          q: "下列哪一個器官主要負責「分解與吸收養分」？",
+          options: ["胃", "大腸", "小腸", "食道"],
+          answer: 2,
+          explanation: "「小腸」是消化與吸收養分最主要的場所，內壁有許多絨毛可以增加吸收表面積；胃主要是暫存食物與初步分解蛋白質；大腸則是吸收水分。"
+        }
+      ],
+      "國文": [
+        {
+          q: "下列成語中，何者的用法與「形容時間過得非常快」無關？",
+          options: ["光陰似箭", "日月如梭", "度日如年", "白駒過隙"],
+          answer: 2,
+          explanation: "「度日如年」形容日子過得很煎熬、感覺非常漫長；其餘三個（光陰似箭、日月如梭、白駒過隙）都是形容時間飛逝。"
+        },
+        {
+          q: "「醉翁之意不在酒，在乎山水之間也。」這句話出自哪一位宋代文學家的作品？",
+          options: ["蘇軾", "歐陽脩", "范仲淹", "柳宗元"],
+          answer: 1,
+          explanation: "出自歐陽脩的〈醉翁亭記〉，用來表達作者寄情於山水之間的心境。"
+        }
+      ],
+      "數學": [
+        {
+          q: "解一元一次方程式：3x - 5 = 16，請問 x 等於多少？",
+          options: ["5", "6", "7", "8"],
+          answer: 2,
+          explanation: "將 -5 移項到等號右邊變成 +5：3x = 16 + 5 → 3x = 21 → 兩邊同除以 3，得到 x = 7。"
+        },
+        {
+          q: "一個三角形的三個內角中，已知兩個角分別是 45° 和 65°，請問第三個角是幾度？",
+          options: ["60°", "70°", "80°", "90°"],
+          answer: 1,
+          explanation: "三角形內角和固定為 180°。因此第三個角 = 180° - 45° - 65° = 70°。"
+        }
+      ],
+      "英文": [
+        {
+          q: "She ______ to the library every afternoon to study.",
+          options: ["go", "goes", "going", "went"],
+          answer: 1,
+          explanation: "句中有「every afternoon」（每天下午），表示習慣性動作，需使用「現在簡單式」；主詞是第三人稱單數 She，因此動詞 go 要加 -es 變成 goes。"
+        },
+        {
+          q: "「不要放棄」的英文片語是下列哪一個？",
+          options: ["Give up", "Get up", "Look up", "Stand up"],
+          answer: 0,
+          explanation: "give up 是「放棄」；get up 是起床；look up 是查閱/抬頭看；stand up 是站起來。"
+        }
+      ]
+    };
+
+    // --- 程式邏輯區（不需修改即可運作） ---
+    let currentSubject = "";
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+
+    const homeScreen = document.getElementById("home-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const subjectList = document.getElementById("subject-list");
+
+    function initHome() {
+      subjectList.innerHTML = "";
+      for (const subject in questionBank) {
+        const count = questionBank[subject].length;
+        const btn = document.createElement("button");
+        btn.className = "subject-btn";
+        btn.innerHTML = `${subject}<span>共 ${count} 題</span>`;
+        btn.onclick = () => startQuiz(subject);
+        subjectList.appendChild(btn);
+      }
+    }
+
+    function startQuiz(subject) {
+      currentSubject = subject;
+      currentQuestions = questionBank[subject];
+      currentIndex = 0;
+      score = 0;
+
+      homeScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+
+      document.getElementById("subject-badge").textContent = `科目：${subject}`;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const qData = currentQuestions[currentIndex];
+      document.getElementById("question-counter").textContent = `第 ${currentIndex + 1} / ${currentQuestions.length} 題`;
+      document.getElementById("progress-bar").style.width = `${(currentIndex / currentQuestions.length) * 100}%`;
+      document.getElementById("question-text").textContent = `${currentIndex + 1}. ${qData.q}`;
+
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+
+      qData.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
+        btn.onclick = () => selectAnswer(idx, btn);
+        optionsContainer.appendChild(btn);
+      });
+
+      document.getElementById("explanation-box").style.display = "none";
+      document.getElementById("next-btn").classList.add("hidden");
+    }
+
+    function selectAnswer(selectedIndex, selectedBtn) {
+      const qData = currentQuestions[currentIndex];
+      const allButtons = document.querySelectorAll(".option-btn");
+      allButtons.forEach(btn => btn.disabled = true);
+
+      const expBox = document.getElementById("explanation-box");
+      const resultTitle = document.getElementById("result-title");
+      const expText = document.getElementById("explanation-text");
+
+      if (selectedIndex === qData.answer) {
+        score++;
+        selectedBtn.classList.add("correct");
+        resultTitle.textContent = "✅ 答對了！";
+        resultTitle.style.color = "var(--success)";
+        expBox.style.borderLeftColor = "var(--success)";
+      } else {
+        selectedBtn.classList.add("wrong");
+        allButtons[qData.answer].classList.add("correct");
+        resultTitle.textContent = `❌ 答錯囉！正確答案是 (${String.fromCharCode(65 + qData.answer)})`;
+        resultTitle.style.color = "var(--error)";
+        expBox.style.borderLeftColor = "var(--error)";
+      }
+
+      expText.textContent = `解析：${qData.explanation}`;
+      expBox.style.display = "block";
+
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.textContent = currentIndex === currentQuestions.length - 1 ? "查看總分 →" : "下一題 →";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < currentQuestions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      const finalScore = Math.round((score / currentQuestions.length) * 100);
+      document.getElementById("final-score").textContent = finalScore;
+      document.getElementById("result-summary").textContent =
+        `你在「${currentSubject}」的 ${currentQuestions.length} 題中，總共答對了 ${score} 題！`;
+    }
+
+    function restartQuiz() {
+      startQuiz(currentSubject);
+    }
+
+    function goHome() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      homeScreen.classList.remove("hidden");
+    }
+
+    initHome();
+  </script>
+</body>
+</html>
